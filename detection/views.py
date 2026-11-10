@@ -10,6 +10,9 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
 from PIL import Image, ImageDraw, ImageOps
 from ultralytics import YOLO
+from django.contrib.auth import update_session_auth_hash
+from django.contrib.auth.forms import SetPasswordForm
+from .models import PermintaanReset  # gabung ke import models yang udah ada
 
 from .models import (AnggotaDistribusi, DeliveryOrder, Distribusi,
                      NOMOR_DO_AWAL, Verifikasi)
@@ -38,11 +41,12 @@ def no_urut_berikut():
 
 @login_required
 def index(request):
+    if not request.user.is_authenticated:
+        return redirect("splash")
     role = role_user(request.user)
     if role == "petugas":
-        return redirect("distribusi_baru")  # sementara, nanti Beranda Petugas
+        return redirect("distribusi_baru")  # sementara
     return HttpResponse(f"Beranda {role} (belum dibuat)")
-
 
 @login_required
 def distribusi_baru(request):
@@ -157,3 +161,31 @@ def detect(request):
         "per_jenis": {"steel_pipe": jumlah["pipe"], "steel_hollow": jumlah["hollow"]},
         "image": data_url,
     })
+
+def splash(request):
+    if request.user.is_authenticated:
+        return redirect("beranda")
+    return render(request, "detection/splash.html")
+
+
+def lupa_sandi(request):
+    terkirim = False
+    if request.method == "POST":
+        email = request.POST.get("email", "").strip().lower()
+        user = User.objects.filter(email__iexact=email).first()
+        if user and not PermintaanReset.objects.filter(user=user, status="baru").exists():
+            PermintaanReset.objects.create(email=email, user=user)
+        terkirim = True  # pesan sama walau email nggak terdaftar, biar nggak bocorin data akun
+    return render(request, "detection/lupa_sandi.html", {"terkirim": terkirim})
+
+
+@login_required
+def ganti_sandi(request):
+    berhasil = False
+    form = SetPasswordForm(request.user, request.POST or None)
+    if request.method == "POST" and form.is_valid():
+        form.save()
+        update_session_auth_hash(request, request.user)  # biar nggak ke-logout
+        berhasil = True
+        form = SetPasswordForm(request.user)
+    return render(request, "detection/ganti_sandi.html", {"form": form, "berhasil": berhasil})

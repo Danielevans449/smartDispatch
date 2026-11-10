@@ -20,3 +20,6 @@ class DOAdmin(admin.ModelAdmin):
 
 admin.site.register(Verifikasi)
 admin.site.register(Profile)
+
+from .models import PermintaanReset
+admin.site.register(PermintaanReset)

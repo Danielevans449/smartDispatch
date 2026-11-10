@@ -105,3 +105,12 @@ class DeliveryOrder(models.Model):
     @property
     def jumlah_hollow(self):
         return self.verifikasi.aggregate(t=models.Sum("hollow_final"))["t"] or 0
+
+class PermintaanReset(models.Model):
+    email = models.EmailField()
+    user = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL)
+    status = models.CharField(max_length=10, default="baru")  # baru / selesai
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
