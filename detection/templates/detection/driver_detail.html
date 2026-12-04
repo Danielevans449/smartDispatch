@@ -1,0 +1,47 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}{{ do.kode }}{% endblock %}
+{% block back %}<a href="{% url 'beranda' %}" class="back-btn" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>{% endblock %}
+{% block page_title %}{{ do.kode }}{% endblock %}
+{% block page_sub %}Detail pengiriman{% endblock %}
+
+{% block content %}
+<div class="row-between">
+  <h2 class="section-title" style="margin-top:4px">Detail Barang</h2>
+  <span class="badge badge--{{ do.badge }}">{{ do.fase_label }}</span>
+</div>
+<div class="card-plain">
+  {% for i in do.items.all %}
+  <div class="item-row">
+    <div>
+      <b>{{ i.deskripsi }}</b>
+      {% if i.keterangan %}<span>{{ i.keterangan }}</span>{% endif %}
+    </div>
+    <b>{{ i.jumlah }} {{ i.satuan }}</b>
+  </div>
+  {% empty %}
+  <p class="hint" style="padding:12px 0">Belum ada barang.</p>
+  {% endfor %}
+</div>
+
+<h2 class="section-title">Detail Trip</h2>
+<dl class="info-grid">
+  <div><dt>Kapal</dt><dd>{{ do.distribusi.kapal|default:"-" }}</dd></div>
+  <div><dt>Tujuan</dt><dd>{{ do.distribusi.tujuan|default:"-" }}</dd></div>
+  <div><dt>Shipper</dt><dd>{{ do.distribusi.shipper|default:"-" }}</dd></div>
+  <div><dt>Palka</dt><dd>{{ do.palka|default:"-" }}</dd></div>
+  <div><dt>No. Truk</dt><dd>{{ do.no_truk|default:"-" }}</dd></div>
+  <div><dt>Trip</dt><dd>{{ do.nomor_trip|default:"-" }}</dd></div>
+  <div><dt>Tanggal</dt><dd>{{ do.tanggal_kirim|date:"d M Y"|default:"-" }}</dd></div>
+  <div><dt>Jam</dt><dd>{{ do.jam_kirim|time:"H:i"|default:"-" }}</dd></div>
+</dl>
+
+<div style="margin-top:20px">
+  {% if do.fase == "siap" %}
+  <a class="btn" href="{% url 'driver_foto' do.id %}"><i data-lucide="camera"></i>Mulai Pengiriman</a>
+  {% elif do.fase == "jalan" %}
+  <a class="btn" href="{% url 'driver_jalan' do.id %}"><i data-lucide="truck"></i>Lanjutkan Pengiriman</a>
+  {% else %}
+  <a class="btn btn-outline" href="{% url 'detail_do' do.id %}"><i data-lucide="file-text"></i>Lihat Surat Jalan</a>
+  {% endif %}
+</div>
+{% endblock %}

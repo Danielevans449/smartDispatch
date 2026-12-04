@@ -1,24 +1,116 @@
-{% extends "detection/base.html" %}
-{% block title %}Buat DO{% endblock %}
-{% block judul %}Buat Delivery Order{% endblock %}
-{% block sub %}{{ d.kapal }} → {{ d.tujuan }}{% endblock %}
-{% block isi %}
-<form method="post" class="card">
+{% extends 'detection/base.html' %}
+{% block title %}Buat DO · Smart Dispatch{% endblock %}
+{% block page_title %}Buat DO{% endblock %}
+{% block page_sub %}Trip {{ trip }} · {{ d.konsignee }}{% endblock %}
+
+{% block back %}
+<a href="{% url 'kirim' %}" class="back-btn" aria-label="Kembali"><i data-lucide="chevron-left"></i></a>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="kertas">
   {% csrf_token %}
-  <div class="dua">
-    <div><label>No D/O</label><input value="{{ no_do }}" readonly></div>
-    <div><label>Trip</label><input value="{{ trip }}" readonly></div>
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+
+  <div class="kertas__head">
+    <div class="kertas__brand">
+      <b>PT Smart Dispatch</b>
+      <span>Perusahaan bongkar muat</span>
+    </div>
+    <div class="kertas__no">
+      <input class="kertas__palka-input" name="palka" value="{{ nilai.palka }}" placeholder="Palka, mis. H-4" maxlength="20">
+      <span class="kertas__pt" id="pt-driver">-</span>
+      <small>D/O No:</small>
+      <input class="kertas__nomor-input" name="no_do" value="{{ nilai.no_do|default:no_do }}" inputmode="numeric">
+    </div>
   </div>
-  <label>Petugas pengirim</label>
-  <input value="{{ request.user.get_full_name|default:request.user.username }}" readonly>
-  <label>Palka</label><input name="palka" placeholder="Contoh: H-1">
-  <div class="dua">
-    <div><label>No. truk</label><input name="no_truk" placeholder="BP 1234 XX"></div>
-    <div><label>Driver</label>
-      <select name="driver"><option value="">-- pilih --</option>
-        {% for u in drivers %}<option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}</option>{% endfor %}
-      </select></div>
+
+  <h2 class="kertas__judul">Delivery Order</h2>
+
+  <dl class="kertas__meta">
+    <div class="kertas__row"><dt>Shipper</dt><dd>{{ d.shipper }}</dd></div>
+    <div class="kertas__row"><dt>Consignee</dt><dd>{{ d.konsignee }}</dd></div>
+    <div class="kertas__row"><dt>Vessel/Voy. No</dt><dd>{{ d.kapal }}</dd></div>
+    <div class="kertas__row"><dt>ETA</dt><dd>{{ d.eta|date:"d-m-Y"|default:"-" }}</dd></div>
+
+    <div class="kertas__row">
+      <dt><label for="no_truk">Truck No.</label></dt>
+      <dd><input id="no_truk" name="no_truk" value="{{ nilai.no_truk }}" placeholder="BP 9880 OA" style="text-transform:uppercase" required></dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="driver">Driver</label></dt>
+      <dd>
+        <select id="driver" name="driver" required>
+          <option value="">Pilih driver</option>
+          {% for u in drivers %}
+            <option value="{{ u.id }}" data-pt="{{ u.profile.perusahaan }}">{{ u.get_full_name|default:u.username }}</option>
+          {% endfor %}
+        </select>
+      </dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="tanggal">Delivery Date</label></dt>
+      <dd><input id="tanggal" name="tanggal" type="date" value="{{ nilai.tanggal|default:hari_ini }}"></dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="jam">Time</label></dt>
+      <dd><input id="jam" name="jam" type="time" value="{{ nilai.jam }}"></dd>
+    </div>
+  </dl>
+
+  <div class="tabel-wrap">
+    <table class="tabel-do">
+      <thead>
+        <tr><th>Item</th><th>Description</th><th>Quantity</th><th>Remarks</th><th></th></tr>
+      </thead>
+      <tbody id="item-body">
+        <tr>
+          <td>1</td>
+          <td><input name="deskripsi" placeholder="Steel Blue 14x2438x9144"></td>
+          <td>
+            <div class="qty">
+              <input name="jumlah" type="number" min="0" inputmode="numeric" placeholder="12">
+              <input name="satuan" value="PKGS">
+            </div>
+          </td>
+          <td><input name="keterangan"></td>
+          <td><button type="button" class="icon-btn hapus-baris" aria-label="Hapus baris">&times;</button></td>
+        </tr>
+      </tbody>
+    </table>
   </div>
-  <button type="submit">Lanjut Ambil Foto</button>
+  <button type="button" id="tambah-baris" class="btn btn-outline btn-kecil">+ Tambah baris</button>
+
+  <div class="form-actions">
+    <a href="{% url 'kirim' %}" class="btn btn-outline">Kembali</a>
+    <button type="submit" class="btn"><i data-lucide="camera"></i> Lanjut ambil foto</button>
+  </div>
 </form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const sel = document.getElementById('driver');
+  const pt = document.getElementById('pt-driver');
+  function setPT() {
+    const o = sel.options[sel.selectedIndex];
+    pt.textContent = (o && o.dataset.pt) ? o.dataset.pt : '-';
+  }
+  sel.addEventListener('change', setPT);
+  setPT();
+
+  const body = document.getElementById('item-body');
+  function renumber() { [...body.rows].forEach((r, i) => r.cells[0].textContent = i + 1); }
+
+  document.getElementById('tambah-baris').addEventListener('click', () => {
+    const tr = body.rows[0].cloneNode(true);
+    tr.querySelectorAll('input').forEach(i => { if (i.name !== 'satuan') i.value = ''; });
+    body.appendChild(tr);
+    renumber();
+  });
+  body.addEventListener('click', e => {
+    const b = e.target.closest('.hapus-baris');
+    if (b && body.rows.length > 1) { b.closest('tr').remove(); renumber(); }
+  });
+</script>
 {% endblock %}

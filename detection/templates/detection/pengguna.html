@@ -1,0 +1,34 @@
+{% extends 'detection/base.html' %}
+{% block title %}Pengguna · Smart Dispatch{% endblock %}
+{% block header %}
+<header class="app-header">
+  <div class="app-header__inner" style="flex-direction:column; align-items:flex-start; gap:2px">
+    <h1>Pengguna</h1><p>Kelola akun Admin, Petugas, Driver</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="search">
+  <i data-lucide="search"></i>
+  <input name="q" value="{{ q }}" placeholder="Cari nama atau email">
+</form>
+<div class="grid-cards" style="margin-top:12px">
+  {% for u in daftar %}
+  <div class="card-do user-row">
+    <span class="avatar"><i data-lucide="user"></i></span>
+    <div class="user-row__info">
+      <b>{{ u.get_full_name|default:u.username }}</b>
+      <span class="card-do__meta">{{ u.email|default:u.username }}</span>
+    </div>
+    <span class="badge badge--role-{{ u.profile.role }}">{{ u.profile.get_role_display }}</span>
+  </div>
+  {% empty %}
+  <p class="card-do__meta">Pengguna tidak ditemukan.</p>
+  {% endfor %}
+</div>
+{% endblock %}
+
+{% block fab %}
+<a href="{% url 'tambah_pengguna' %}" class="fab" aria-label="Tambah pengguna"><i data-lucide="plus"></i></a>
+{% endblock %}

@@ -1,0 +1,29 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}Riwayat{% endblock %}
+{% block page_title %}Riwayat{% endblock %}
+{% block page_sub %}Pengiriman yang sudah selesai{% endblock %}
+
+{% block content %}
+{% if daftar %}
+<div class="grid-cards">
+  {% for do in daftar %}
+  <a href="{% url 'driver_detail' do.id %}" class="card-do">
+    <div class="card-do__top">
+      <span class="card-do__no">{{ do.kode }}</span>
+      <span class="badge badge--selesai">Selesai</span>
+    </div>
+    <div class="card-do__meta">
+      {{ do.distribusi.tujuan|default:"-" }} · {{ do.total_barang }} barang
+      {% if do.tanggal_kirim %}· {{ do.tanggal_kirim|date:"d M Y" }}{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">
+  <div class="empty__icon"><i data-lucide="history"></i></div>
+  <h3>Belum ada riwayat</h3>
+  <p>Pengiriman yang selesai akan tampil di sini.</p>
+</div>
+{% endif %}
+{% endblock %}

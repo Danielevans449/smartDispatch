@@ -1,0 +1,17 @@
+<a href="{% url 'detail_do' do.id %}" class="card-do">
+  <div class="card-do__top">
+    <span class="card-do__no">{{ do.kode }}</span>
+    <span class="badge badge--{{ do.status_ui }}">{{ do.status_ui|capfirst }}</span>
+  </div>
+  <div class="card-do__meta">{{ do.distribusi.tujuan }}</div>
+  <div class="card-do__meta">{% if do.total_barang %}{{ do.total_barang }} barang{% else %}Belum ada foto barang{% endif %}</div>
+</a>
+<a href="{% url 'detail_do' do.id %}" class="card-do">
+  <div class="card-do__top">
+    <span class="card-do__no">{{ do.kode }}</span>
+    <span class="badge badge--{{ do.status_ui }}">{{ do.status_ui|capfirst }}</span>
+  </div>
+  <div class="card-do__meta">{{ do.distribusi.tujuan }}</div>
+  <div class="card-do__meta">{% if do.total_barang %}{{ do.total_barang }} barang{% else %}Belum ada foto barang{% endif %}</div>
+  {% if tampil_tanggal %}<div class="card-do__meta">{{ do.dibuat|date:"d M Y" }}</div>{% endif %}
+</a>

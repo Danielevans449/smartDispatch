@@ -1,0 +1,43 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}Dalam Perjalanan{% endblock %}
+{% block back %}<a href="{% url 'beranda' %}" class="back-btn" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>{% endblock %}
+{% block page_title %}Dalam Perjalanan{% endblock %}
+{% block page_sub %}{{ do.kode }}{% endblock %}
+
+{% block content %}
+<div class="jalan-hero">
+  <div class="jalan-hero__icon"><i data-lucide="truck"></i></div>
+  <h2>Sedang Dikirim</h2>
+  <p>{{ do.distribusi.tujuan|default:"Tujuan belum diisi" }}</p>
+</div>
+
+<dl class="info-grid">
+  <div><dt>No. Truk</dt><dd>{{ do.no_truk|default:"-" }}</dd></div>
+  <div><dt>Palka</dt><dd>{{ do.palka|default:"-" }}</dd></div>
+  <div><dt>Total Barang</dt><dd>{{ do.total_barang }}</dd></div>
+  <div><dt>Trip</dt><dd>{{ do.nomor_trip|default:"-" }}</dd></div>
+</dl>
+
+<h2 class="section-title">Bukti Foto</h2>
+<div class="foto-grid">
+  <figure class="foto-box">
+    <img src="{{ do.foto_driver.url }}" alt="Foto muatan">
+    <figcaption>Foto Muatan</figcaption>
+  </figure>
+  <figure class="foto-box">
+    {% if verif and verif.foto %}
+    <img src="{{ verif.foto.url }}" alt="Foto verifikasi">
+    <figcaption>Foto Verifikasi</figcaption>
+    {% else %}
+    <i data-lucide="image"></i>
+    <figcaption>Belum ada foto verifikasi</figcaption>
+    {% endif %}
+  </figure>
+</div>
+
+<form method="post" style="margin-top:20px"
+      onsubmit="return confirm('Yakin barang sudah sampai di tujuan?')">
+  {% csrf_token %}
+  <button type="submit" class="btn"><i data-lucide="check"></i>Konfirmasi Terkirim</button>
+</form>
+{% endblock %}

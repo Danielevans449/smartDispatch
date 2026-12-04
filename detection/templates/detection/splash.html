@@ -1,20 +1,135 @@
-{% extends "detection/base_auth.html" %}
-{% block auth %}
-  <div class="auth-hero splash-hero">
-    <div class="logo"><i class="bi bi-geo-alt-fill"></i> Smart Dispatch</div>
-    <small>Verifikasi Barang Keluar</small>
-    <div class="splash-art">
-      <i class="bi bi-geo-alt-fill pin"></i>
-      <i class="bi bi-box-seam-fill"></i>
-    </div>
-  </div>
+{% extends 'detection/base_auth.html' %}
+{% load static %}
+{% block title %}Smart Dispatch{% endblock %}
 
-  <div class="auth-body-in text-center">
-    <h2 class="fw-bold fs-4 mt-2">Verifikasi Barang Keluar Lebih Cepat</h2>
-    <p class="text-muted small">Foto barang, hitung otomatis, lalu Delivery Order dibuat dalam satu alur.</p>
-    <div class="dots"><span class="on"></span><span></span><span></span></div>
-    <div class="auth-foot">
-      <a href="{% url 'login' %}" class="btn btn-teal w-100">Mulai</a>
+{% block content %}
+<div class="auth auth--split">
+  <section class="auth-hero auth-hero--splash">
+    <img src="{% static 'detection/img/logo-putih.png' %}" alt="Smart Dispatch" class="auth-logo">
+
+    <div class="stack">
+      <!-- Slide 1: pin + paket -->
+      <div data-art>
+        <svg viewBox="0 0 280 250" aria-hidden="true">
+          <circle cx="140" cy="142" r="104" fill="#fff" opacity=".08"/>
+          <g fill="#fff" opacity=".35">
+            <rect x="14" y="132" width="44" height="6" rx="3"/>
+            <rect x="4" y="150" width="34" height="6" rx="3"/>
+            <rect x="20" y="168" width="30" height="6" rx="3"/>
+          </g>
+          <circle cx="44" cy="96" r="4" fill="#fff" opacity=".4"/>
+          <circle cx="246" cy="190" r="6" fill="#fff" opacity=".3"/>
+          <path d="M140 134 L198 160 L140 186 L82 160Z" fill="#E4F7F6"/>
+          <path d="M82 160 L140 186 L140 238 L82 212Z" fill="#BFE9E7"/>
+          <path d="M198 160 L140 186 L140 238 L198 212Z" fill="#8FD3D1"/>
+          <path d="M118 141 L146 128 L170 139 L142 152Z" fill="#fff" opacity=".7"/>
+          <path d="M140 126 C140 126 104 98 104 66 A36 36 0 0 1 176 66 C176 98 140 126 140 126Z" fill="#2EE6C5"/>
+          <circle cx="140" cy="66" r="14" fill="#0B6B6F"/>
+        </svg>
+      </div>
+      <!-- Slide 2: hitung otomatis -->
+      <div data-art>
+        <svg viewBox="0 0 280 250" aria-hidden="true">
+          <circle cx="140" cy="125" r="104" fill="#fff" opacity=".08"/>
+          <rect x="62" y="28" width="156" height="194" rx="26" fill="#fff" opacity=".14"/>
+          <rect x="62" y="28" width="156" height="194" rx="26" fill="none" stroke="#fff" stroke-opacity=".4" stroke-width="2"/>
+          <g fill="#BFE9E7">
+            <circle cx="104" cy="78" r="12"/><circle cx="140" cy="78" r="12"/><circle cx="176" cy="78" r="12"/>
+            <circle cx="104" cy="114" r="12"/><circle cx="140" cy="114" r="12"/><circle cx="176" cy="114" r="12"/>
+            <circle cx="104" cy="150" r="12"/><circle cx="140" cy="150" r="12"/><circle cx="176" cy="150" r="12"/>
+          </g>
+          <path fill="none" stroke="#2EE6C5" stroke-width="3" stroke-linejoin="round"
+            d="M88 62h32v32h-32z M124 62h32v32h-32z M160 62h32v32h-32z
+               M88 98h32v32h-32z M124 98h32v32h-32z M160 98h32v32h-32z
+               M88 134h32v32h-32z M124 134h32v32h-32z M160 134h32v32h-32z"/>
+          <rect x="92" y="178" width="96" height="30" rx="15" fill="#2EE6C5"/>
+          <text x="140" y="198" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="14" fill="#12304A">9 barang</text>
+        </svg>
+      </div>
+      <!-- Slide 3: DO digital -->
+      <div data-art>
+        <svg viewBox="0 0 280 250" aria-hidden="true">
+          <circle cx="140" cy="125" r="104" fill="#fff" opacity=".08"/>
+          <rect x="76" y="26" width="128" height="170" rx="18" fill="#fff"/>
+          <rect x="92" y="44" width="56" height="12" rx="6" fill="#006D6F"/>
+          <rect x="92" y="70" width="96" height="8" rx="4" fill="#DCE7EE"/>
+          <rect x="92" y="88" width="80" height="8" rx="4" fill="#DCE7EE"/>
+          <rect x="92" y="106" width="96" height="8" rx="4" fill="#DCE7EE"/>
+          <rect x="92" y="124" width="64" height="8" rx="4" fill="#DCE7EE"/>
+          <rect x="92" y="150" width="70" height="26" rx="8" fill="#E6F2F2"/>
+          <text x="127" y="167" text-anchor="middle" font-family="Plus Jakarta Sans, sans-serif" font-weight="700" font-size="11" fill="#006D6F">DO-0003</text>
+          <circle cx="196" cy="188" r="32" fill="#2EE6C5"/>
+          <path d="M180 188 l11 11 l21 -23" stroke="#12304A" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <section class="auth-panel auth-panel--splash">
+    <div class="stack slide-text">
+      <div data-text>
+        <h2>Verifikasi Barang Keluar<br>Lebih Cepat</h2>
+        <p>Foto tumpukan barang, hitung otomatis, lalu Delivery Order langsung jadi.</p>
+      </div>
+      <div data-text>
+        <h2>Hitung Barang Otomatis</h2>
+        <p>AI mengenali steel pipe dan steel hollow dari foto, jumlahnya tetap bisa dikoreksi petugas.</p>
+      </div>
+      <div data-text>
+        <h2>Delivery Order Digital</h2>
+        <p>DO tersimpan di sistem dan foto bukti tercatat di setiap titik pengiriman.</p>
+      </div>
+    </div>
+
+    <div class="dots">
+      <button type="button" class="dot is-active" aria-label="Slide 1"></button>
+      <button type="button" class="dot" aria-label="Slide 2"></button>
+      <button type="button" class="dot" aria-label="Slide 3"></button>
+    </div>
+    <a href="{% url 'login' %}" class="btn auth-actions">Mulai</a>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  const arts = [...document.querySelectorAll('[data-art]')];
+  const texts = [...document.querySelectorAll('[data-text]')];
+  const dots = [...document.querySelectorAll('.dot')];
+  let i = 0, timer = null;
+
+  function go(n) {
+    const prev = i;
+    i = (n + arts.length) % arts.length;
+    [arts, texts].forEach(g => g.forEach((el, k) => {
+      el.classList.toggle('is-active', k === i);
+      el.classList.toggle('is-prev', k === prev && k !== i);
+    }));
+    dots.forEach((d, k) => d.classList.toggle('is-active', k === i));
+  }
+  function stop() { clearInterval(timer); }
+  function start() {
+    stop();
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    timer = setInterval(() => go(i + 1), 3500);
+  }
+
+  dots.forEach((d, k) => d.addEventListener('click', () => { go(k); start(); }));
+
+  // swipe di HP
+  let x0 = null;
+  const area = document.querySelector('.auth');
+  area.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; stop(); }, { passive: true });
+  area.addEventListener('touchend', e => {
+    if (x0 !== null) {
+      const dx = e.changedTouches[0].clientX - x0;
+      if (Math.abs(dx) > 40) go(dx < 0 ? i + 1 : i - 1);
+    }
+    x0 = null; start();
+  });
+
+  go(0); start();
+})();
+</script>
 {% endblock %}

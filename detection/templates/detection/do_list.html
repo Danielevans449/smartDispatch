@@ -1,0 +1,42 @@
+{% extends 'detection/base.html' %}
+{% block title %}Delivery Order · Smart Dispatch{% endblock %}
+{% block header %}
+<header class="app-header">
+  <div class="app-header__inner" style="flex-direction:column; align-items:flex-start; gap:2px">
+    <h1>Delivery Order</h1><p>Semua pesanan dan DO</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<form method="get" class="search">
+  <i data-lucide="search"></i>
+  <input name="q" value="{{ q }}" placeholder="Cari nomor DO">
+  {% if st %}<input type="hidden" name="status" value="{{ st }}">{% endif %}
+</form>
+<div class="chips" style="margin-bottom:14px">
+  {% for val, label in filters %}
+    <a class="chip {% if st == val %}is-active{% endif %}" href="?status={{ val }}{% if q %}&q={{ q }}{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid-cards">
+  {% for do in daftar %}
+  <a href="{% if do.selisih_pending %}{% url 'persetujuan' do.id %}{% else %}{% url 'detail_do' do.id %}{% endif %}" class="card-do">
+    <div class="card-do__top">
+      <span class="card-do__no">{{ do.kode }}</span>
+      {% if do.selisih_pending %}<span class="badge badge--selisih">Ada Selisih</span>
+      {% else %}<span class="badge badge--{{ do.status_ui }}">{{ do.status_ui|capfirst }}</span>{% endif %}
+    </div>
+    <div class="card-do__meta">{{ do.distribusi.tujuan|default:"-" }}</div>
+    <div class="card-do__meta">{{ do.total_barang }} barang ·
+      {% if do.selisih_pending %}selisih {{ do.selisih_abs }}{% else %}trip {{ do.nomor_trip|default:"-" }}{% endif %}</div>
+  </a>
+  {% empty %}
+  <div class="empty" style="grid-column:1/-1">
+    <div class="empty__icon"><i data-lucide="file-text"></i></div>
+    <h3>Tidak ada DO</h3><p>Coba ubah kata kunci atau filter.</p>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

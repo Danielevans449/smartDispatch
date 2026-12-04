@@ -1,0 +1,33 @@
+{% extends 'detection/base.html' %}
+{% block title %}Riwayat · Smart Dispatch{% endblock %}
+{% block page_title %}Riwayat{% endblock %}
+{% block page_sub %}Semua Delivery Order{% endblock %}
+
+{% block content %}
+<form method="get">
+  <input type="hidden" name="f" value="{{ f }}">
+  <div class="search">
+    <i data-lucide="search"></i>
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari nomor DO">
+    <button type="button" class="icon-btn" aria-label="Pilih tanggal"><i data-lucide="calendar"></i></button>
+  </div>
+</form>
+
+<div class="chips">
+  {% for kode, label in filters %}
+    <a href="?f={{ kode }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="chip {% if f == kode %}is-active{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="grid-cards" style="margin-top:14px">
+  {% for do in daftar %}
+    {% include 'detection/_kartu_do.html' with tampil_tanggal=True %}
+  {% empty %}
+    <div class="empty" style="grid-column:1/-1">
+      <div class="empty__icon"><i data-lucide="clock"></i></div>
+      <h3>Belum Ada Riwayat</h3>
+      <p>Delivery Order yang sesuai filter akan muncul di sini.</p>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

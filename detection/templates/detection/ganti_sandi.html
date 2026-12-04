@@ -1,0 +1,66 @@
+{% extends 'detection/base_auth.html' %}
+{% load static %}
+{% block title %}Ganti Kata Sandi · Smart Dispatch{% endblock %}
+
+{% block content %}
+<div class="auth auth--split">
+  <section class="auth-top">
+    <a href="{% url 'beranda' %}" class="auth-back" aria-label="Kembali"><i data-lucide="chevron-left"></i></a>
+    <svg viewBox="0 0 220 200" aria-hidden="true">
+      <circle cx="110" cy="100" r="86" fill="#DDEEEE"/>
+      <circle cx="52" cy="70" r="4" fill="#0F8B8D" opacity=".6"/>
+      <circle cx="170" cy="150" r="5" fill="#2EE6C5"/>
+      <path d="M110 32 L158 50 V98 C158 132 136 150 110 164 C84 150 62 132 62 98 V50 Z" fill="#0F8B8D"/>
+      <path d="M110 32 L158 50 V98 C158 132 136 150 110 164 Z" fill="#006D6F"/>
+      <path d="M88 98 l16 16 l30 -32" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </section>
+
+  <section class="auth-panel">
+    <h2 class="auth-title">Ganti Kata Sandi</h2>
+    <p class="auth-desc">Buat kata sandi baru yang sulit ditebak.</p>
+
+    {% if berhasil %}<div class="alert alert--ok">Kata sandi berhasil diganti.</div>{% endif %}
+
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="field">
+        <label for="id_new_password1">Kata sandi baru</label>
+        <input type="password" id="id_new_password1" name="new_password1" placeholder="Minimal 8 karakter" autocomplete="new-password">
+        <div class="error-msg" id="err1" hidden></div>
+        {% for e in form.new_password1.errors %}<div class="error-msg">{{ e }}</div>{% endfor %}
+      </div>
+      <div class="field">
+        <label for="id_new_password2">Ulangi kata sandi</label>
+        <input type="password" id="id_new_password2" name="new_password2" placeholder="Ketik ulang" autocomplete="new-password">
+        <div class="error-msg" id="err2" hidden></div>
+        {% for e in form.new_password2.errors %}<div class="error-msg">{{ e }}</div>{% endfor %}
+      </div>
+      <p class="hint">Minimal 8 karakter, kombinasi huruf dan angka.</p>
+      <button class="btn auth-actions" type="submit" id="btn-simpan" disabled>Simpan</button>
+    </form>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const p1 = document.getElementById('id_new_password1');
+const p2 = document.getElementById('id_new_password2');
+const btn = document.getElementById('btn-simpan');
+function tampil(id, input, pesan) {
+  const el = document.getElementById(id);
+  input.closest('.field').classList.toggle('has-error', !!pesan);
+  el.textContent = pesan; el.hidden = !pesan;
+}
+function validasi() {
+  const kuat = p1.value.length >= 8 && /[A-Za-z]/.test(p1.value) && /\d/.test(p1.value);
+  const sama = p1.value === p2.value;
+  tampil('err1', p1, p1.value && !kuat ? 'Kata sandi minimal 8 karakter (huruf dan angka)' : '');
+  tampil('err2', p2, p2.value && !sama ? 'Kata sandi tidak sama' : '');
+  btn.disabled = !(kuat && sama && p2.value);
+}
+p1.addEventListener('input', validasi);
+p2.addEventListener('input', validasi);
+</script>
+{% endblock %}

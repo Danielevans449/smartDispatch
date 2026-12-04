@@ -1,0 +1,38 @@
+{% extends 'detection/base.html' %}
+{% block title %}Penerima · Smart Dispatch{% endblock %}
+{% block page_title %}Penerima{% endblock %}
+{% block page_sub %}Barang yang akan diterima{% endblock %}
+
+{% block content %}
+<form method="get" class="layout-list">
+  <aside class="filter-side">
+    <h2>Filter</h2>
+    <h3>Status</h3>
+    <label class="check"><input type="checkbox" name="status" value="menunggu" onchange="this.form.submit()" {% if 'menunggu' in pilih %}checked{% endif %}> Menunggu</label>
+    <label class="check"><input type="checkbox" name="status" value="dikirim" onchange="this.form.submit()" {% if 'dikirim' in pilih %}checked{% endif %}> Dikirim</label>
+    <label class="check"><input type="checkbox" name="status" value="selesai" onchange="this.form.submit()" {% if 'selesai' in pilih %}checked{% endif %}> Selesai</label>
+  </aside>
+
+  <section>
+    <div class="search">
+      <i data-lucide="search"></i>
+      <input type="search" name="q" value="{{ q }}" placeholder="Cari nomor DO">
+      <button type="button" class="icon-btn" aria-label="Pilih tanggal"><i data-lucide="calendar"></i></button>
+    </div>
+
+    {% for judul, kode, items in groups %}
+      <h2 class="section-title">{{ judul }}</h2>
+      <div class="grid-cards">
+        {% for do in items %}{% include 'detection/_kartu_do.html' %}{% endfor %}
+      </div>
+    {% empty %}
+      <div class="empty">
+        <div class="empty__icon"><i data-lucide="package"></i></div>
+        <h3>Belum Ada Barang</h3>
+        <p>Belum ada barang yang akan Anda terima.</p>
+        <a href="{% url 'penerima' %}" class="btn btn-outline" style="display:inline-flex;width:auto;padding:0 28px">Reset Filter</a>
+      </div>
+    {% endfor %}
+  </section>
+</form>
+{% endblock %}

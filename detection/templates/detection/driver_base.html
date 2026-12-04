@@ -1,0 +1,19 @@
+{% extends "detection/base.html" %}
+{% block nav %}
+<nav class="bottom-nav" aria-label="Menu driver">
+  <div class="side-brand">Smart Dispatch</div>
+  <a href="{% url 'beranda' %}" class="{% if menu == 'beranda' %}is-active{% endif %}">
+    <i data-lucide="house"></i><span>Beranda</span>
+  </a>
+  <a href="{% url 'driver_riwayat' %}" class="{% if menu == 'riwayat' %}is-active{% endif %}">
+    <i data-lucide="history"></i><span>Riwayat</span>
+  </a>
+  <a href="{% url 'profil' %}" class="{% if menu == 'profil' %}is-active{% endif %}">
+    <i data-lucide="user"></i><span>Profil</span>
+  </a>
+  <form method="post" action="{% url 'logout' %}" class="nav-logout">
+    {% csrf_token %}
+    <button type="submit"><i data-lucide="log-out"></i><span>Keluar</span></button>
+  </form>
+</nav>
+{% endblock %}

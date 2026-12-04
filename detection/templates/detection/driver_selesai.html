@@ -1,0 +1,15 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}Pengiriman Selesai{% endblock %}
+{% block body_class %}{% endblock %}
+{% block header %}{% endblock %}
+{% block nav %}{% endblock %}
+
+{% block content %}
+<div class="sukses">
+  <div class="sukses__icon"><i data-lucide="check"></i></div>
+  <h1>Pengiriman Selesai</h1>
+  <p>{{ do.kode }} sudah dikonfirmasi terkirim. Terima kasih!</p>
+  <a href="{% url 'detail_do' do.id %}" class="btn btn-outline">Lihat Surat Jalan</a>
+  <a href="{% url 'beranda' %}" class="btn">Kembali ke Tugas</a>
+</div>
+{% endblock %}

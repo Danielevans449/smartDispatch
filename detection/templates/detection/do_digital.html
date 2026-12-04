@@ -1,32 +1,126 @@
-{% extends "detection/base.html" %}
-{% block title %}DO {{ do.no_do }}{% endblock %}
-{% block judul %}Delivery Order{% endblock %}
-{% block sub %}No D/O : {{ do.no_do }} · Trip : {{ do.nomor_trip }}{% endblock %}
-{% block isi %}
-<div class="card">
-  <table class="t">
-    <tr><td>No D/O</td><td>: {{ do.no_do }}</td></tr>
-    <tr><td>Trip</td><td>: {{ do.nomor_trip }}</td></tr>
-    <tr><td>Shipper</td><td>: {{ do.distribusi.shipper }}</td></tr>
-    <tr><td>Consignee</td><td>: {{ do.distribusi.konsignee }}</td></tr>
-    <tr><td>Vessel/Voy. No</td><td>: {{ do.distribusi.kapal }}</td></tr>
-    <tr><td>Tujuan</td><td>: {{ do.distribusi.tujuan }}</td></tr>
-    <tr><td>Palka</td><td>: {{ do.palka|default:"-" }}</td></tr>
-    <tr><td>Truck No.</td><td>: {{ do.no_truk|default:"-" }}</td></tr>
-    <tr><td>Driver</td><td>: {% if do.driver %}{{ do.driver.get_full_name|default:do.driver.username }}{% else %}-{% endif %}</td></tr>
-    <tr><td>Delivery Date</td><td>: {{ do.dibuat|date:"l, d/m/Y" }}</td></tr>
-    <tr><td>Time</td><td>: {{ do.dibuat|date:"H:i" }}</td></tr>
-  </table>
-  <table class="t" style="margin-top:16px;border-top:1px solid #d9e2ec">
-    <tr><td><b>Description</b></td><td><b>Quantity</b></td></tr>
-    {% if do.jumlah_pipe %}<tr><td>Steel Pipe</td><td>{{ do.jumlah_pipe }} pcs</td></tr>{% endif %}
-    {% if do.jumlah_hollow %}<tr><td>Steel Hollow</td><td>{{ do.jumlah_hollow }} pcs</td></tr>{% endif %}
-    {% if not do.jumlah_pipe and not do.jumlah_hollow %}<tr><td colspan="2">Belum ada barang terverifikasi</td></tr>{% endif %}
-  </table>
-  <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:20px;font-size:12px;text-align:center">
-    <div>Sender<br><b>{{ do.pengirim.get_full_name|default:do.pengirim.username }}</b></div>
-    <div>Driver<br><b>{% if do.driver %}{{ do.driver.get_full_name|default:do.driver.username }}{% else %}-{% endif %}</b></div>
-    <div>Receiver<br><b>{% if do.penerima %}{{ do.penerima.get_full_name|default:do.penerima.username }}{% else %}(belum diterima){% endif %}</b></div>
+{% extends 'detection/base.html' %}
+{% block title %}DO-{{ do.no_do }} · Smart Dispatch{% endblock %}
+{% block page_title %}DO-{{ do.no_do }}{% endblock %}
+{% block page_sub %}{{ do.distribusi.konsignee }}{% endblock %}
+
+{% block back %}
+<a href="{% url 'pengirim' %}" class="back-btn" aria-label="Kembali"><i data-lucide="chevron-left"></i></a>
+{% endblock %}
+
+{% block content %}
+<article class="kertas">
+  <div class="kertas__head">
+    <div class="kertas__brand">
+      <b>PT Smart Dispatch</b>
+      <span>Perusahaan bongkar muat</span>
+    </div>
+    <div class="kertas__no">
+      <span class="kertas__palka">{{ do.palka|default:"-" }}</span>
+      <span class="kertas__pt">{{ do.pt_driver|default:"-" }}</span>
+      <small>D/O No:</small>
+      <strong>{{ do.no_do }}</strong>
+    </div>
   </div>
+
+  <h2 class="kertas__judul">Delivery Order <span class="badge badge--{{ status_ui }}">{{ status_ui|capfirst }}</span></h2>
+
+  <dl class="kertas__meta">
+    <div class="kertas__row"><dt>Shipper</dt><dd>{{ do.distribusi.shipper }}</dd></div>
+    <div class="kertas__row"><dt>Consignee</dt><dd>{{ do.distribusi.konsignee }}</dd></div>
+    <div class="kertas__row"><dt>Vessel/Voy. No</dt><dd>{{ do.distribusi.kapal }}</dd></div>
+    <div class="kertas__row"><dt>Truck No.</dt><dd>{{ do.no_truk|default:"-" }}</dd></div>
+    <div class="kertas__row"><dt>ETA</dt><dd>{{ do.distribusi.eta|date:"d-m-Y"|default:"-" }}</dd></div>
+    <div class="kertas__row">
+    <dt>Driver</dt>
+    <dd>
+        {% if do.driver %}
+            {{ do.driver.get_full_name|default:do.driver.username }}
+        {% else %}
+            -
+        {% endif %}
+    </dd>
+</div>
+    <div class="kertas__row"><dt>Delivery Date</dt><dd>{{ do.tanggal_kirim|date:"d-m-Y"|default:"-" }}</dd></div>
+    <div class="kertas__row"><dt>Time</dt><dd>{{ do.jam_kirim|time:"H:i"|default:"-" }}</dd></div>
+  </dl>
+
+  <div class="tabel-wrap">
+    <table class="tabel-do">
+      <thead>
+        <tr><th>Item</th><th>Description</th><th>Quantity</th><th>Remarks</th></tr>
+      </thead>
+      <tbody>
+        {% for it in items %}
+        <tr>
+          <td>{{ forloop.counter }}</td>
+          <td>{{ it.deskripsi }}</td>
+          <td>{{ it.jumlah }} {{ it.satuan }}</td>
+          <td>{{ it.keterangan }}</td>
+        </tr>
+        {% empty %}
+        <tr><td colspan="4" class="hint" style="text-align:center;padding:18px">Belum ada barang di DO ini.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  
+<div class="ttd">
+    <div>
+        Sender,
+        <b>
+            {% if do.pengirim %}
+                {{ do.pengirim.get_full_name|default:do.pengirim.username }}
+            {% else %}
+                -
+            {% endif %}
+        </b>
+    </div>
+
+    <div>
+        Driver,
+        <b>
+            {% if do.driver %}
+                {{ do.driver.get_full_name|default:do.driver.username }}
+            {% else %}
+                -
+            {% endif %}
+        </b>
+    </div>
+
+    <div>
+        Receiver,
+        <b>
+            {% for u in penerima %}
+                {{ u.get_full_name|default:u.username }}
+                {% if not forloop.last %}, {% endif %}
+            {% empty %}
+                -
+            {% endfor %}
+        </b>
+    </div>
+</div>
+
+</article>
+
+<h2 class="section-title">Hasil verifikasi barang · {{ total_barang }} batang</h2>
+<div class="verif">
+  {% for v in verifikasi %}
+  <div class="verif__card">
+    <div class="verif__top">
+      <b>Foto {{ forloop.counter }}</b>
+      <span class="badge badge--dikirim">{{ v.total_final }} batang</span>
+    </div>
+    <div class="verif__imgs">
+      <figure><img src="{{ v.foto.url }}" alt="Foto asli"><figcaption>Foto asli</figcaption></figure>
+      {% if v.foto_hasil %}
+      <figure><img src="{{ v.foto_hasil.url }}" alt="Hasil deteksi"><figcaption>Hasil deteksi</figcaption></figure>
+      {% endif %}
+    </div>
+    <p class="card-do__meta" style="margin-top:8px">Steel pipe {{ v.pipe_final }} · Steel hollow {{ v.hollow_final }} · {{ v.dibuat|date:"d M Y, H:i" }}</p>
+  </div>
+  {% empty %}
+  <p class="card-do__meta">Belum ada foto barang.</p>
+  {% endfor %}
 </div>
 {% endblock %}

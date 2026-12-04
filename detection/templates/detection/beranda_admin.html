@@ -1,0 +1,54 @@
+{% extends 'detection/base.html' %}
+{% block title %}Beranda · Smart Dispatch{% endblock %}
+
+{% block header %}
+<header class="app-header">
+  <div class="app-header__inner" style="flex-direction:column; align-items:flex-start; gap:2px">
+    <h1>Halo, {{ nama }}</h1>
+    <p>Pantau semua Delivery Order</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<div class="stats">
+  <div class="stat stat--selesai"><b>{{ bulan_ini }}</b><span>DO bulan ini</span></div>
+  <div class="stat stat--dikirim"><b>{{ dikirim }}</b><span>Dikirim</span></div>
+  <div class="stat stat--selisih"><b>{{ selisih }}</b><span>Ada selisih</span></div>
+  <div class="stat stat--menunggu"><b>{{ reset_baru }}</b><span>Reset sandi</span></div>
+</div>
+
+<h2 class="section-title">Perlu Tindakan</h2>
+<div class="grid-cards">
+  {% for do in perlu_do %}
+  <a href="{% url 'persetujuan' do.id %}" class="card-do">
+    <div class="card-do__top"><span class="card-do__no">{{ do.kode }}</span><span class="badge badge--selisih">Ada Selisih</span></div>
+    <div class="card-do__meta">Selisih {{ do.selisih_abs }} · menunggu persetujuan</div>
+    <div class="card-do__meta">Pengirim dan Penerima sudah konfirmasi</div>
+  </a>
+  {% endfor %}
+  {% for r in reset %}
+  <a href="{% url 'pengguna' %}" class="card-do">
+    <div class="card-do__top"><span class="card-do__no">Reset kata sandi</span><span class="badge badge--menunggu">Baru</span></div>
+    <div class="card-do__meta">{{ r.email }}</div>
+    <div class="card-do__meta">Diminta {{ r.created_at|date:"d M Y" }}</div>
+  </a>
+  {% endfor %}
+  {% if not perlu_do and not reset %}
+    <p class="card-do__meta">Tidak ada yang perlu ditindak.</p>
+  {% endif %}
+</div>
+
+<h2 class="section-title">Aktivitas Terbaru</h2>
+<div class="grid-cards">
+  {% for do in aktivitas %}
+  <a href="{% url 'detail_do' do.id %}" class="card-do">
+    <div class="card-do__top"><span class="card-do__no">{{ do.kode }}</span><span class="badge badge--{{ do.status_ui }}">{{ do.status_ui|capfirst }}</span></div>
+    <div class="card-do__meta">{{ do.distribusi.tujuan|default:"-" }}</div>
+    <div class="card-do__meta">{{ do.total_barang }} barang</div>
+  </a>
+  {% empty %}
+    <p class="card-do__meta">Belum ada aktivitas.</p>
+  {% endfor %}
+</div>
+{% endblock %}

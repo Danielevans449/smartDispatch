@@ -1,0 +1,98 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}Foto Penerimaan{% endblock %}
+{% block back %}<a href="{% url 'driver_detail' do.id %}" class="back-btn" aria-label="Kembali"><i data-lucide="arrow-left"></i></a>{% endblock %}
+{% block page_title %}Foto Penerimaan{% endblock %}
+{% block page_sub %}{{ do.kode }}{% endblock %}
+
+{% block content %}
+<form method="post" enctype="multipart/form-data">
+  {% csrf_token %}
+  <div class="cam">
+    <video id="video" autoplay playsinline muted></video>
+    <img id="preview" alt="Hasil foto" hidden>
+    <p class="cam__hint" id="hint">Arahkan kamera ke muatan di truk</p>
+  </div>
+
+  <input type="file" name="foto" id="foto" accept="image/*" capture="environment" hidden>
+
+  <div class="cam__actions">
+    <button type="button" class="shutter" id="shutter" aria-label="Ambil foto"></button>
+  </div>
+
+  <div class="form-actions" id="aksiSimpan" hidden>
+    <button type="button" class="btn btn-outline" id="ulang">Ulangi</button>
+    <button type="submit" class="btn">Simpan &amp; Mulai Kirim</button>
+  </div>
+
+  <label for="foto" class="cam-fallback" id="fallback">Kamera tidak bisa dibuka? Ambil lewat aplikasi kamera</label>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const video = document.getElementById('video');
+const preview = document.getElementById('preview');
+const input = document.getElementById('foto');
+const shutter = document.getElementById('shutter');
+const aksi = document.getElementById('aksiSimpan');
+const hint = document.getElementById('hint');
+const fallback = document.getElementById('fallback');
+let stream;
+
+async function bukaKamera() {
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: { facingMode: 'environment' }, audio: false
+    });
+    video.srcObject = stream;
+    video.hidden = false;
+    preview.hidden = true;
+  } catch (e) {
+    hint.textContent = 'Kamera tidak bisa dibuka. Gunakan tombol di bawah.';
+  }
+}
+
+function tutupKamera() {
+  if (stream) stream.getTracks().forEach(t => t.stop());
+}
+
+function tampilPreview(file) {
+  preview.src = URL.createObjectURL(file);
+  preview.hidden = false;
+  video.hidden = true;
+  shutter.hidden = true;
+  fallback.hidden = true;
+  aksi.hidden = false;
+  tutupKamera();
+}
+
+shutter.addEventListener('click', () => {
+  if (!video.videoWidth) return;
+  const c = document.createElement('canvas');
+  c.width = video.videoWidth;
+  c.height = video.videoHeight;
+  c.getContext('2d').drawImage(video, 0, 0);
+  c.toBlob(blob => {
+    const file = new File([blob], 'muatan.jpg', { type: 'image/jpeg' });
+    const dt = new DataTransfer();
+    dt.items.add(file);
+    input.files = dt.files;
+    tampilPreview(file);
+  }, 'image/jpeg', 0.85);
+});
+
+input.addEventListener('change', () => {
+  if (input.files[0]) tampilPreview(input.files[0]);
+});
+
+document.getElementById('ulang').addEventListener('click', () => {
+  input.value = '';
+  shutter.hidden = false;
+  fallback.hidden = false;
+  aksi.hidden = true;
+  bukaKamera();
+});
+
+bukaKamera();
+</script>
+{% endblock %}

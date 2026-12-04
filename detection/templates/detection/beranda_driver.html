@@ -1,0 +1,45 @@
+{% extends "detection/driver_base.html" %}
+{% block title %}Beranda Driver{% endblock %}
+{% block page_title %}Halo, {{ nama }}{% endblock %}
+{% block page_sub %}{{ jumlah_aktif }} tugas aktif · {{ jumlah_selesai }} selesai{% endblock %}
+
+{% block content %}
+<h2 class="section-title" style="margin-top:4px">Tugas Aktif</h2>
+{% if utama %}
+<a href="{% url 'driver_detail' utama.id %}" class="task-main">
+  <div class="row-between">
+    <span class="task-main__no">{{ utama.kode }}</span>
+    <span class="badge badge--{{ utama.badge }}">{{ utama.fase_label }}</span>
+  </div>
+  <div class="task-main__meta">
+    <span><i data-lucide="map-pin"></i>{{ utama.distribusi.tujuan|default:"Tujuan belum diisi" }}</span>
+    <span><i data-lucide="truck"></i>{{ utama.no_truk|default:"-" }}</span>
+    <span><i data-lucide="package"></i>{{ utama.total_barang }} barang</span>
+  </div>
+  <div class="task-main__cta">
+    {% if utama.fase == "jalan" %}Lanjutkan Pengiriman{% else %}Lihat Detail{% endif %}
+  </div>
+</a>
+{% else %}
+<div class="empty">
+  <div class="empty__icon"><i data-lucide="truck"></i></div>
+  <h3>Belum ada tugas</h3>
+  <p>Tugas pengiriman dari petugas akan muncul di sini.</p>
+</div>
+{% endif %}
+
+{% if lainnya %}
+<h2 class="section-title">Tugas Lainnya</h2>
+<div class="grid-cards">
+  {% for do in lainnya %}
+  <a href="{% url 'driver_detail' do.id %}" class="card-do">
+    <div class="card-do__top">
+      <span class="card-do__no">{{ do.kode }}</span>
+      <span class="badge badge--{{ do.badge }}">{{ do.fase_label }}</span>
+    </div>
+    <div class="card-do__meta">{{ do.distribusi.tujuan|default:"-" }} · {{ do.total_barang }} barang</div>
+  </a>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

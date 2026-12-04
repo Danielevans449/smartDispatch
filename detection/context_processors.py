@@ -1,41 +1,44 @@
 from django.urls import reverse, NoReverseMatch
 
-# (label, ikon, nama url) -> nama url None = halaman belum dibuat
+# (label, nama_url, ikon lucide)
 MENU = {
-    "petugas": [
-        ("Beranda", "bi-house", "beranda"),
-        ("Pengirim", "bi-send", "distribusi_baru"),
-        ("Penerima", "bi-box-arrow-in-down", None),
-        ("Riwayat", "bi-clock-history", None),
-        ("Profil", "bi-person", None),
+    'petugas': [
+        ('Beranda', 'beranda', 'home'),
+        ('Pengirim', 'pengirim', 'truck'),
+        ('Penerima', 'penerima', 'package'),
+        ('Riwayat', 'riwayat', 'clock'),
+        ('Profil', 'profil', 'user'),
     ],
-    "admin": [
-        ("Beranda", "bi-house", "beranda"),
-        ("DO", "bi-file-earmark-text", None),
-        ("Pengguna", "bi-people", None),
-        ("Profil", "bi-person", None),
+    'admin': [
+        ('Beranda', 'beranda', 'home'),
+        ('DO', 'do_list', 'file-text'),
+        ('Pengguna', 'pengguna', 'users'),
+        ('Profil', 'profil', 'user'),
     ],
-    "driver": [
-        ("Tugas", "bi-house", "beranda"),
-        ("Riwayat", "bi-clock-history", None),
-        ("Profil", "bi-person", None),
+    'driver': [
+        ('Tugas', 'beranda', 'home'),
+        ('Riwayat', 'riwayat', 'clock'),
+        ('Profil', 'profil', 'user'),
     ],
 }
 
+TURUNAN = {
+    'pengirim': ['/kirim/', '/buat-do/', '/ambil-foto/', '/detail-do/', '/do/'],
+}
 
-def app_context(request):
+def menu(request):
     if not request.user.is_authenticated:
         return {}
-    try:
-        role = request.user.profile.role
-    except Exception:
-        role = "admin" if request.user.is_superuser else "petugas"
-
-    menu = []
-    for label, icon, name in MENU.get(role, MENU["petugas"]):
+    profile = getattr(request.user, 'profile', None)
+    role = getattr(profile, 'role', 'petugas')
+    items = []
+    for label, name, icon in MENU.get(role, []):
         try:
-            url = reverse(name) if name else "#"
+            url = reverse(name)
         except NoReverseMatch:
-            url = "#"
-        menu.append({"label": label, "icon": icon, "url": url, "name": name})
-    return {"role": role, "menu": menu}
+            url = '#'  # halaman belum dibuat, biar nggak error
+        items.append({
+            'label': label, 'url': url, 'icon': icon,
+            'active': url != '#' and request.path.startswith(url) and (url != '/' or request.path == '/'),
+        })
+    return {'menu_items': items, 'role': role}

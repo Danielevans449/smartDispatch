@@ -1,0 +1,72 @@
+{% extends 'detection/base.html' %}
+{% block title %}Kirim · Smart Dispatch{% endblock %}
+{% block page_title %}Kirim{% endblock %}
+{% block page_sub %}Data kapal dan penerima barang{% endblock %}
+
+{% block back %}
+<a href="{% url 'beranda' %}" class="back-btn" aria-label="Kembali"><i data-lucide="chevron-left"></i></a>
+{% endblock %}
+
+{% block content %}
+<form method="post" class="kertas">
+  {% csrf_token %}
+
+  <div class="kertas__head">
+    <div class="kertas__brand">
+      <b>PT Smart Dispatch</b>
+      <span>Perusahaan bongkar muat</span>
+    </div>
+    <div class="kertas__no"><span class="kertas__palka">Langkah 1 dari 2</span></div>
+  </div>
+
+  <h2 class="kertas__judul">Delivery Order</h2>
+
+  <dl class="kertas__meta">
+    <div class="kertas__row">
+      <dt><label for="shipper">Shipper</label></dt>
+      <dd><input id="shipper" name="shipper" required placeholder="Contoh: Great Target"></dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="konsignee">Consignee</label></dt>
+      <dd><input id="konsignee" name="konsignee" required placeholder="Contoh: PT Steel Blue"></dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="kapal">Vessel/Voy. No</label></dt>
+      <dd><input id="kapal" name="kapal" required placeholder="Contoh: MV AC Splendor"></dd>
+    </div>
+    <div class="kertas__row">
+      <dt><label for="eta">ETA</label></dt>
+      <dd><input id="eta" name="eta" type="date"></dd>
+    </div>
+  </dl>
+
+  <div class="form-grid">
+    <div class="field">
+      <label>Petugas pengirim tambahan</label>
+      <div class="pick">
+        {% for p in petugas %}
+          <label class="check"><input type="checkbox" name="pengirim" value="{{ p.id }}"> {{ p.get_full_name|default:p.username }}</label>
+        {% empty %}
+          <p class="hint">Belum ada petugas lain.</p>
+        {% endfor %}
+      </div>
+      <p class="hint">Kamu otomatis menjadi pengirim.</p>
+    </div>
+    <div class="field">
+      <label>Petugas penerima</label>
+      <div class="pick">
+        {% for p in petugas %}
+          <label class="check"><input type="checkbox" name="penerima" value="{{ p.id }}"> {{ p.get_full_name|default:p.username }}</label>
+        {% empty %}
+          <p class="hint">Belum ada petugas lain.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <a href="{% url 'beranda' %}" class="btn btn-outline">Batal</a>
+    <button type="submit" class="btn">Lanjut buat DO</button>
+  </div>
+</form>
+{% endblock %}

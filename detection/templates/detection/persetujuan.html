@@ -1,0 +1,44 @@
+{% extends 'detection/base.html' %}
+{% block title %}{{ do.no_do }} · Persetujuan{% endblock %}
+{% block back %}<a href="{% url 'do_list' %}" class="back-btn"><i data-lucide="arrow-left"></i></a>{% endblock %}
+{% block page_title %}DO-{{ do.no_do }}{% endblock %}
+{% block page_sub %}Persetujuan selisih{% endblock %}
+
+{% block content %}
+<div class="form-card" style="padding:12px 14px">
+  <table class="tabel-selisih">
+    <thead><tr><th>Barang</th><th>Kirim</th><th>Terima</th><th>Selisih</th></tr></thead>
+    <tbody>
+      {% for i in rows %}
+      <tr>
+        <td>{{ i.deskripsi }}</td><td>{{ i.jumlah }}</td>
+        <td>{{ i.jumlah_terima|default_if_none:"-" }}</td>
+        <td class="{% if i.selisih %}minus{% endif %}">{{ i.selisih|default_if_none:"-" }}</td>
+      </tr>
+      {% endfor %}
+      <tr class="total"><td>Total</td><td>{{ tot_kirim }}</td><td>{{ tot_terima }}</td>
+        <td class="{% if tot_selisih %}minus{% endif %}">{{ tot_selisih }}</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<h2 class="section-title">Konfirmasi Pencocokan</h2>
+<div class="form-card" style="padding:14px 16px">
+  <div class="konf"><i class="dot {% if do.konfirmasi_kirim %}ok{% endif %}"></i>
+    <div><b>Petugas Pengirim</b><span>{% if do.konfirmasi_kirim %}Sudah konfirmasi{% else %}Belum konfirmasi{% endif %}</span></div></div>
+  <div class="konf"><i class="dot {% if do.konfirmasi_terima %}ok{% endif %}"></i>
+    <div><b>Petugas Penerima</b><span>{% if do.konfirmasi_terima %}Sudah konfirmasi{% else %}Belum konfirmasi{% endif %}</span></div></div>
+</div>
+
+<h2 class="section-title">Bukti Foto</h2>
+<div class="foto-grid">
+  <figure class="foto-box">{% if verif and verif.foto %}<img src="{{ verif.foto.url }}" alt="Foto kirim">{% else %}<i data-lucide="image"></i>{% endif %}<figcaption>Foto kirim</figcaption></figure>
+  <figure class="foto-box">{% if do.foto_driver %}<img src="{{ do.foto_driver.url }}" alt="Foto driver">{% else %}<i data-lucide="image"></i>{% endif %}<figcaption>Foto driver</figcaption></figure>
+</div>
+
+<form method="post" class="form-actions" style="margin-top:20px">
+  {% csrf_token %}
+  <button class="btn btn-outline" name="aksi" value="ulang">Minta Cek Ulang</button>
+  <button class="btn" name="aksi" value="setujui">Setujui</button>
+</form>
+{% endblock %}

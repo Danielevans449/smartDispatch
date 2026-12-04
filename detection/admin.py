@@ -1,6 +1,10 @@
 from django.contrib import admin
 from .models import Verifikasi, Profile, Distribusi, AnggotaDistribusi, DeliveryOrder
 
+@admin.register(Profile)
+class ProfileAdmin(admin.ModelAdmin):
+    list_display = ("user", "role", "perusahaan", "no_hp")
+    list_filter = ("role",)
 
 class AnggotaInline(admin.TabularInline):
     model = AnggotaDistribusi
@@ -19,7 +23,6 @@ class DOAdmin(admin.ModelAdmin):
 
 
 admin.site.register(Verifikasi)
-admin.site.register(Profile)
 
 from .models import PermintaanReset
 admin.site.register(PermintaanReset)

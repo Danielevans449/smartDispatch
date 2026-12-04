@@ -1,0 +1,33 @@
+{% extends 'detection/base.html' %}
+{% block title %}Profil · Smart Dispatch{% endblock %}
+{% block page_title %}Profil{% endblock %}
+{% block page_sub %}Akun saya{% endblock %}
+
+{% block content %}
+<div class="profil">
+  <div class="profil__card">
+    <div class="profil__avatar"><i data-lucide="user"></i></div>
+    <div>
+      <h2 class="profil__nama">{{ request.user.get_full_name|default:request.user.username }}</h2>
+      <p class="hint">{{ profile.get_role_display|default:"Petugas" }}</p>
+    </div>
+  </div>
+
+  <dl class="profil__fields">
+    <div><dt>Nama pengguna</dt><dd>{{ request.user.username }}</dd></div>
+    <div><dt>Peran</dt><dd>{{ profile.get_role_display|default:"Petugas" }}</dd></div>
+    <div><dt>Email</dt><dd>{{ request.user.email|default:"-" }}</dd></div>
+    <div><dt>No. HP</dt><dd>{{ profile.no_hp|default:"-" }}</dd></div>
+  </dl>
+
+  <div class="profil__aksi">
+    <a href="{% url 'ganti_sandi' %}" class="btn btn-outline">Ganti Kata Sandi</a>
+
+    <!-- Keluar hanya tampil di HP; di desktop sudah ada di sidebar -->
+    <form method="post" action="{% url 'logout' %}" class="only-mobile">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">Keluar</button>
+    </form>
+  </div>
+</div>
+{% endblock %}

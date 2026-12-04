@@ -1,0 +1,44 @@
+{% extends 'detection/base.html' %}
+{% block title %}Beranda · Smart Dispatch{% endblock %}
+
+{% block header %}
+<header class="app-header">
+  <div class="app-header__inner" style="flex-direction:column; align-items:flex-start; gap:2px">
+    <p>Smart Dispatch</p>
+    <h1>Halo, {{ nama }}</h1>
+    <p>Petugas pengirim barang</p>
+  </div>
+</header>
+{% endblock %}
+
+{% block content %}
+<h2 class="section-title" style="margin-top:4px">Alat Cepat</h2>
+<div class="tools">
+  <a href="{% url 'kirim' %}" class="tool">
+    <span class="tool__icon"><i data-lucide="truck"></i></span>Kirim
+  </a>
+  <a href="#" class="tool">
+    <span class="tool__icon"><i data-lucide="package"></i></span>Terima
+  </a>
+</div>
+
+<h2 class="section-title">Ringkasan</h2>
+<div class="stats">
+  <div class="stat stat--menunggu"><b>{{ hitung.menunggu }}</b><span>Menunggu</span></div>
+  <div class="stat stat--dikirim"><b>{{ hitung.dikirim }}</b><span>Dikirim</span></div>
+  <div class="stat stat--selesai"><b>{{ hitung.selesai }}</b><span>Selesai</span></div>
+  <div class="stat stat--selisih"><b>0</b><span>Ada Selisih</span></div>
+</div>
+
+<div class="row-between">
+  <h2 class="section-title">Terbaru</h2>
+  <a href="{% url 'pengirim' %}">Lihat semua</a>
+</div>
+<div class="grid-cards">
+  {% for do in terbaru %}
+    {% include 'detection/_kartu_do.html' %}
+  {% empty %}
+    <p class="card-do__meta">Belum ada pengiriman. Tekan Kirim untuk mulai.</p>
+  {% endfor %}
+</div>
+{% endblock %}

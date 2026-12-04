@@ -1,0 +1,29 @@
+{% extends 'detection/base.html' %}
+{% block title %}Tambah Pengguna · Smart Dispatch{% endblock %}
+{% block back %}<a href="{% url 'pengguna' %}" class="back-btn"><i data-lucide="arrow-left"></i></a>{% endblock %}
+{% block page_title %}Tambah Pengguna{% endblock %}
+{% block page_sub %}Buat akun baru{% endblock %}
+
+{% block content %}
+<form method="post" class="form-card">
+  {% csrf_token %}
+  {% if error %}<div class="alert alert--error">{{ error }}</div>{% endif %}
+  <div class="form-grid">
+    <div class="field"><label for="nama">Nama lengkap</label>
+      <input id="nama" name="nama" value="{{ nilai.nama }}" placeholder="Masukkan nama" required></div>
+    <div class="field"><label for="email">Email</label>
+      <input id="email" type="email" name="email" value="{{ nilai.email }}" placeholder="nama@email.com" required></div>
+    <div class="field"><label for="hp">No. HP</label>
+      <input id="hp" type="tel" name="hp" value="{{ nilai.hp }}" placeholder="08xx xxxx xxxx"></div>
+    <div class="field"><label>Role</label>
+      <div class="seg">
+        <input type="radio" name="role" id="r-admin" value="admin" {% if nilai.role == "admin" %}checked{% endif %}><label for="r-admin">Admin</label>
+        <input type="radio" name="role" id="r-petugas" value="petugas" {% if nilai.role != "admin" and nilai.role != "driver" %}checked{% endif %}><label for="r-petugas">Petugas</label>
+        <input type="radio" name="role" id="r-driver" value="driver" {% if nilai.role == "driver" %}checked{% endif %}><label for="r-driver">Driver</label>
+      </div></div>
+    <div class="field"><label for="sandi">Kata sandi sementara</label>
+      <input id="sandi" type="password" name="sandi" placeholder="Minimal 8 karakter" minlength="8" required></div>
+  </div>
+  <div class="form-actions"><a href="{% url 'pengguna' %}" class="btn btn-outline">Batal</a><button class="btn">Simpan</button></div>
+</form>
+{% endblock %}

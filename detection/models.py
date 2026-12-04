@@ -29,6 +29,7 @@ class Profile(models.Model):
     user = models.OneToOneField(User, on_delete=models.CASCADE)
     role = models.CharField(max_length=10, choices=ROLE, default="petugas")
     no_hp = models.CharField(max_length=20, blank=True)
+    perusahaan = models.CharField(max_length=100, blank=True)  # PT driver, mis. GM
 
     def __str__(self):
         return f"{self.user.username} ({self.role})"
@@ -43,6 +44,7 @@ class Distribusi(models.Model):
     tujuan = models.CharField(max_length=150)
     dibuat_oleh = models.ForeignKey(User, on_delete=models.PROTECT, related_name="distribusi_dibuat")
     dibuat = models.DateTimeField(auto_now_add=True)
+    eta = models.DateField(null=True, blank=True)
 
     def __str__(self):
         return f"{self.kapal} → {self.tujuan}"
@@ -92,7 +94,32 @@ class DeliveryOrder(models.Model):
     penerima = models.ForeignKey(User, null=True, blank=True, on_delete=models.SET_NULL, related_name="do_penerima")
     status = models.CharField(max_length=10, choices=STATUS, default="menunggu")
     dibuat = models.DateTimeField(auto_now_add=True)
-    
+
+    tanggal_kirim = models.DateField(null=True, blank=True)
+    jam_kirim = models.TimeField(null=True, blank=True)
+    selisih_status = models.CharField(max_length=10, blank=True, default="")  # "", "disetujui", "cek_ulang"
+    konfirmasi_kirim = models.BooleanField(default=False)
+    konfirmasi_terima = models.BooleanField(default=False)
+    foto_driver = models.ImageField(upload_to="driver/", null=True, blank=True)
+
+    @property
+    def ada_selisih(self):
+        return any(i.jumlah_terima is not None and i.jumlah_terima != i.jumlah
+                   for i in self.items.all())
+
+    @property
+    def total_selisih(self):
+        return sum(i.jumlah_terima - i.jumlah for i in self.items.all()
+                   if i.jumlah_terima is not None)
+
+    @property
+    def selisih_pending(self):
+        return self.ada_selisih and self.selisih_status == ""
+
+    @property
+    def pt_driver(self):
+        p = getattr(self.driver, "profile", None) if self.driver_id else None
+        return p.perusahaan if p else ""
 
     @property
     def no_do(self):
@@ -114,3 +141,46 @@ class PermintaanReset(models.Model):
 
     class Meta:
         ordering = ["-created_at"]
+
+class ItemDO(models.Model):
+    do = models.ForeignKey(DeliveryOrder, on_delete=models.CASCADE, related_name="items")
+    deskripsi = models.CharField(max_length=200)
+    jumlah = models.PositiveIntegerField(default=0)
+    satuan = models.CharField(max_length=20, default="PKGS")
+    keterangan = models.CharField(max_length=150, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+
+# di class ItemDO
+jumlah_terima = models.PositiveIntegerField(null=True, blank=True)
+class ItemDO(models.Model):
+    do = models.ForeignKey(DeliveryOrder, on_delete=models.CASCADE, related_name="items")
+    deskripsi = models.CharField(max_length=200)
+    jumlah = models.PositiveIntegerField(default=0)
+    satuan = models.CharField(max_length=20, default="PKGS")
+    keterangan = models.CharField(max_length=150, blank=True)
+    jumlah_terima = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["id"]
+
+# di class DeliveryOrder (taruh setelah field jam_kirim)
+selisih_status = models.CharField(max_length=10, blank=True, default="")  # "", "disetujui", "cek_ulang"
+konfirmasi_kirim = models.BooleanField(default=False)
+konfirmasi_terima = models.BooleanField(default=False)
+foto_driver = models.ImageField(upload_to="driver/", null=True, blank=True)
+
+@property
+def ada_selisih(self):
+    return any(i.jumlah_terima is not None and i.jumlah_terima != i.jumlah
+               for i in self.items.all())
+
+@property
+def total_selisih(self):
+    return sum(i.jumlah_terima - i.jumlah for i in self.items.all()
+               if i.jumlah_terima is not None)
+
+@property
+def selisih_pending(self):
+    return self.ada_selisih and self.selisih_status == ""
