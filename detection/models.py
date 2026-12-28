@@ -14,8 +14,9 @@ class Verifikasi(models.Model):
         blank=True,
     )
     dibuat = models.DateTimeField(auto_now_add=True)
-    do = models.ForeignKey("DeliveryOrder", null=True, blank=True,
-                       on_delete=models.SET_NULL, related_name="verifikasi")
+    do = models.ForeignKey("DeliveryOrder", null=True, blank=True, on_delete=models.SET_NULL, related_name="verifikasi")
+    jenis_foto = models.CharField(max_length=10, choices=[("muat", "Muat"), ("terima", "Terima")], default="muat")
+    
 
     @property
     def total_final(self):
@@ -123,7 +124,7 @@ class DeliveryOrder(models.Model):
 
     @property
     def no_do(self):
-        return f"{self.no_urut:04d}"
+        return f"{self.no_urut:04d}" if self.no_urut is not None else "-"
 
     @property
     def jumlah_pipe(self):
@@ -148,39 +149,36 @@ class ItemDO(models.Model):
     jumlah = models.PositiveIntegerField(default=0)
     satuan = models.CharField(max_length=20, default="PKGS")
     keterangan = models.CharField(max_length=150, blank=True)
-
-    class Meta:
-        ordering = ["id"]
-
-# di class ItemDO
-jumlah_terima = models.PositiveIntegerField(null=True, blank=True)
-class ItemDO(models.Model):
-    do = models.ForeignKey(DeliveryOrder, on_delete=models.CASCADE, related_name="items")
-    deskripsi = models.CharField(max_length=200)
-    jumlah = models.PositiveIntegerField(default=0)
-    satuan = models.CharField(max_length=20, default="PKGS")
-    keterangan = models.CharField(max_length=150, blank=True)
     jumlah_terima = models.PositiveIntegerField(null=True, blank=True)
+    barang = models.ForeignKey("Barang", null=True, blank=True, on_delete=models.PROTECT)
 
     class Meta:
         ordering = ["id"]
 
-# di class DeliveryOrder (taruh setelah field jam_kirim)
-selisih_status = models.CharField(max_length=10, blank=True, default="")  # "", "disetujui", "cek_ulang"
-konfirmasi_kirim = models.BooleanField(default=False)
-konfirmasi_terima = models.BooleanField(default=False)
-foto_driver = models.ImageField(upload_to="driver/", null=True, blank=True)
+class Barang(models.Model):
+    jenis = models.CharField(max_length=100)
+    spesifikasi = models.CharField(max_length=200, blank=True)
 
-@property
-def ada_selisih(self):
-    return any(i.jumlah_terima is not None and i.jumlah_terima != i.jumlah
-               for i in self.items.all())
+    def __str__(self):
+        return self.jenis
 
-@property
-def total_selisih(self):
-    return sum(i.jumlah_terima - i.jumlah for i in self.items.all()
-               if i.jumlah_terima is not None)
 
-@property
-def selisih_pending(self):
-    return self.ada_selisih and self.selisih_status == ""
+class HasilDeteksi(models.Model):
+    foto = models.ForeignKey(Verifikasi, on_delete=models.CASCADE, related_name="hasil_deteksi")
+    jenis_barang = models.CharField(max_length=100)
+    jumlah = models.PositiveIntegerField(default=0)
+    tingkat_keyakinan = models.FloatField(default=0)
+
+
+class BuktiPengiriman(models.Model):
+    do = models.ForeignKey(DeliveryOrder, on_delete=models.CASCADE, related_name="bukti")
+    foto = models.ImageField(upload_to="driver/")
+    waktu_unggah = models.DateTimeField(auto_now_add=True)
+
+
+class PengecekanSelisih(models.Model):
+    do = models.OneToOneField(DeliveryOrder, on_delete=models.CASCADE, related_name="pengecekan")
+    catatan = models.TextField(blank=True)
+    konfirmasi_pengirim = models.BooleanField(default=False)
+    konfirmasi_penerima = models.BooleanField(default=False)
+    konfirmasi_admin = models.BooleanField(default=False)
