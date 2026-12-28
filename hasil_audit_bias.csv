@@ -1,0 +1,3 @@
+file,kelompok,kelas,jumlah_asli,jumlah_ai,abs_err,rel_err,pas
+audit_data/redup_hollow_5_1.jpeg,redup,hollow,5,0,5,1.0,False
+audit_data/terang_pipe_9_1.jpeg,terang,pipe,9,8,1,0.1111111111111111,False

@@ -5,6 +5,7 @@ from pathlib import Path
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
 from django.db.models import Max
+from django.conf import settings
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.csrf import csrf_exempt
@@ -27,10 +28,10 @@ from .models import Profile
 ML_DIR = Path(__file__).resolve().parent / "ml"
 
 # satu model, dua class (Hollow dan Pipe)
-model = YOLO(str(ML_DIR / "pipe_hollow.pt"))
+model = YOLO(str(ML_DIR / "Training.pt"))
 print("CLASS MODEL:", model.names)
 
-CONF = 0.5
+CONF = 0.68
 WARNA = {"pipe": (0, 200, 0), "hollow": (255, 140, 0)}
 
 
@@ -284,18 +285,22 @@ def detect(request):
     # exif_transpose biar foto dari HP nggak miring/kebalik
     img = ImageOps.exif_transpose(Image.open(request.FILES["image"])).convert("RGB")
 
-    r = model.predict(img, conf=CONF, verbose=False)[0]
+    r = model.predict(img, conf=CONF, imgsz=1280, verbose=False)[0]
 
     draw = ImageDraw.Draw(img)
     tebal = max(3, img.width // 250)
     jumlah = {"pipe": 0, "hollow": 0}
 
-    for box, cls in zip(r.boxes.xyxy.tolist(), r.boxes.cls.tolist()):
+    for box, cls, skor in zip(r.boxes.xyxy.tolist(), r.boxes.cls.tolist(), r.boxes.conf.tolist()):
         nama = r.names[int(cls)].lower()  # "Hollow" -> "hollow"
         if nama not in jumlah:
             continue
         jumlah[nama] += 1
         draw.rectangle(box, outline=WARNA[nama], width=tebal)
+        draw.text((box[0], box[1] - 14), f"{skor:.2f}", fill=WARNA[nama])
+
+    # kecilkan biar ringan dikirim balik
+    img.thumbnail((1280, 1280))
 
     # kecilkan biar ringan dikirim balik
     img.thumbnail((1280, 1280))
